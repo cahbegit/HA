@@ -138,7 +138,9 @@
     trigger: time
   actions:
   - data:
-      chat_id: '506234553'
+      chat_id:
+      - 506234553
+      - 515837462
       message: "\n{{\"\\U0001F321\"}} *Температура (улица):* {{ states('sensor.temp1_temperature')
         }}°C  \n{{\"\U0001F4A7\"}} *Влажность (улица):* {{ states('sensor.temp1_humidity')
         }}%\n{{\"\U0001F300\"}} *По ощущениям:* {{ states('sensor.openweathermap_feels_like_temperature')
@@ -1204,3 +1206,50 @@
                 state: 'off'
   mode: single
   max_exceeded: silent
+- id: '1795080286831'
+  alias: Ночник — синий минимум в 23:00
+  description: При появлении городского света выключает лазер и RGB; в 23:00 задаёт
+    синий свет на минимальной яркости
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.192_168_2_219
+    from: 'off'
+    to: 'on'
+    id: power_restored
+  - trigger: time
+    at: '23:00:00'
+    id: night_mode
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: power_restored
+      sequence:
+      - wait_template: '{{ is_state(''light.smart_star_projector_nochnik'', ''on'')
+          }}
+
+          '
+        timeout: 00:02:00
+        continue_on_timeout: true
+      - condition: state
+        entity_id: light.smart_star_projector_nochnik
+        state: 'on'
+      - action: switch.turn_off
+        target:
+          entity_id:
+          - switch.smart_star_projector_lazer
+          - switch.smart_star_projector_rgb_kanal
+    - conditions:
+      - condition: trigger
+        id: night_mode
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.smart_star_projector_nochnik
+        data:
+          rgb_color:
+          - 0
+          - 0
+          - 255
+          brightness_pct: 1
+  mode: single
