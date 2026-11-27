@@ -348,8 +348,11 @@
           chat_id:
           - 506234553
           - 515837462
-          message: "{{ \"⚡❌\" }} *Свет пропал!*\n⏱️ *Свет был:* {{ states('sensor.light_previous_state_duration')
-            | replace('Свет был включён: ', '') }}\n{% set t = states('sensor.yasno_dnipro_17_1_next_connectivity')
+          message: "{{ \"⚡❌\" }} *Свет пропал!*\n⏱️ *Свет был:* {% if trigger.from_state
+            is defined and trigger.to_state is defined and trigger.from_state and
+            trigger.to_state %}{% set s = (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds()
+            | int %}{{ s // 3600 }} ч {{ (s % 3600) // 60 }} мин{% else %}нет данных{%
+            endif %}\n{% set t = states('sensor.yasno_dnipro_17_1_next_connectivity')
             -%} {% if t not in ['unknown', 'unavailable', ''] -%}\n  {% set ts = as_timestamp(t)
             -%}\n  {% set delta = ts - now().timestamp() -%}\n  {% set h = (delta
             // 3600) | int -%}\n  {% set m = ((delta % 3600) // 60) | int -%}\n  {{
@@ -371,8 +374,11 @@
           chat_id:
           - 506234553
           - 515837462
-          message: "{{ \"⚡✅\" }} *Свет появился!*\n⏱️ *Света не было:* {{ states('sensor.light_previous_state_duration')
-            | replace('Света не было: ', '') }}\n{% set t = states('sensor.yasno_dnipro_17_1_next_planned_outage')
+          message: "{{ \"⚡✅\" }} *Свет появился!*\n⏱️ *Света не было:* {% if trigger.from_state
+            is defined and trigger.to_state is defined and trigger.from_state and
+            trigger.to_state %}{% set s = (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds()
+            | int %}{{ s // 3600 }} ч {{ (s % 3600) // 60 }} мин{% else %}нет данных{%
+            endif %}\n{% set t = states('sensor.yasno_dnipro_17_1_next_planned_outage')
             -%} {% if t not in ['unknown', 'unavailable', ''] -%}\n  {% set ts = as_timestamp(t)
             -%}\n  {% set delta = ts - now().timestamp() -%}\n  {% set h = (delta
             // 3600) | int -%}\n  {% set m = ((delta % 3600) // 60) | int -%}\n  {{
@@ -1400,8 +1406,11 @@
           config_entry_id: 01M8BTGFTF7AMZBXNECME2QX52
           chat_id:
           - -1006084874916
-          message: "{{ \"⚡❌\" }} *Свет пропал!*\n⏱️ *Свет был:* {{ states('sensor.light_previous_state_duration')
-            | replace('Свет был включён: ', '') }}\n{% set t = states('sensor.yasno_dnipro_17_1_next_connectivity')
+          message: "{{ \"⚡❌\" }} *Свет пропал!*\n⏱️ *Свет был:* {% if trigger.from_state
+            is defined and trigger.to_state is defined and trigger.from_state and
+            trigger.to_state %}{% set s = (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds()
+            | int %}{{ s // 3600 }} ч {{ (s % 3600) // 60 }} мин{% else %}нет данных{%
+            endif %}\n{% set t = states('sensor.yasno_dnipro_17_1_next_connectivity')
             -%} {% if t not in ['unknown', 'unavailable', ''] -%}\n  {% set ts = as_timestamp(t)
             -%}\n  {% set delta = ts - now().timestamp() -%}\n  {% set h = (delta
             // 3600) | int -%}\n  {% set m = ((delta % 3600) // 60) | int -%}\n  {{
@@ -1418,8 +1427,11 @@
           config_entry_id: 01M8BTGFTF7AMZBXNECME2QX52
           chat_id:
           - -1006084874916
-          message: "{{ \"⚡✅\" }} *Свет появился!*\n⏱️ *Света не было:* {{ states('sensor.light_previous_state_duration')
-            | replace('Света не было: ', '') }}\n{% set t = states('sensor.yasno_dnipro_17_1_next_planned_outage')
+          message: "{{ \"⚡✅\" }} *Свет появился!*\n⏱️ *Света не было:* {% if trigger.from_state
+            is defined and trigger.to_state is defined and trigger.from_state and
+            trigger.to_state %}{% set s = (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds()
+            | int %}{{ s // 3600 }} ч {{ (s % 3600) // 60 }} мин{% else %}нет данных{%
+            endif %}\n{% set t = states('sensor.yasno_dnipro_17_1_next_planned_outage')
             -%} {% if t not in ['unknown', 'unavailable', ''] -%}\n  {% set ts = as_timestamp(t)
             -%}\n  {% set delta = ts - now().timestamp() -%}\n  {% set h = (delta
             // 3600) | int -%}\n  {% set m = ((delta % 3600) // 60) | int -%}\n  {{
