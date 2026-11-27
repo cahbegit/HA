@@ -138,6 +138,7 @@
     trigger: time
   actions:
   - data:
+      config_entry_id: 01KDN6MJ4HY4CPT2YXEN9T6ANF
       chat_id:
       - 506234553
       - 515837462
@@ -343,11 +344,12 @@
       sequence:
       - action: telegram_bot.send_message
         data:
+          config_entry_id: 01KDN6MJ4HY4CPT2YXEN9T6ANF
           chat_id:
           - 506234553
           - 515837462
           message: "{{ \"⚡❌\" }} *Свет пропал!*\n⏱️ *Свет был:* {{ states('sensor.light_previous_state_duration')
-            | replace('Свет был включён: ', '') }}\n{% set t = states('sensor.yasno_dnipro_dnem_5_1_next_connectivity')
+            | replace('Свет был включён: ', '') }}\n{% set t = states('sensor.yasno_dnipro_dnem_17.1_next_connectivity')
             -%} {% if t not in ['unknown', 'unavailable', ''] -%}\n  {% set ts = as_timestamp(t)
             -%}\n  {% set delta = ts - now().timestamp() -%}\n  {% set h = (delta
             // 3600) | int -%}\n  {% set m = ((delta % 3600) // 60) | int -%}\n  {{
@@ -365,11 +367,12 @@
       sequence:
       - action: telegram_bot.send_message
         data:
+          config_entry_id: 01KDN6MJ4HY4CPT2YXEN9T6ANF
           chat_id:
           - 506234553
           - 515837462
           message: "{{ \"⚡✅\" }} *Свет появился!*\n⏱️ *Света не было:* {{ states('sensor.light_previous_state_duration')
-            | replace('Света не было: ', '') }}\n{% set t = states('sensor.yasno_dnipro_dnem_5_1_next_planned_outage')
+            | replace('Света не было: ', '') }}\n{% set t = states('sensor.yasno_dnipro_dnem_17.1_next_planned_outage')
             -%} {% if t not in ['unknown', 'unavailable', ''] -%}\n  {% set ts = as_timestamp(t)
             -%}\n  {% set delta = ts - now().timestamp() -%}\n  {% set h = (delta
             // 3600) | int -%}\n  {% set m = ((delta % 3600) // 60) | int -%}\n  {{
@@ -1252,4 +1255,179 @@
           - 0
           - 255
           brightness_pct: 1
+  mode: single
+- id: '1795538319663'
+  alias: Котёл — цикл при отключении городской сети
+  description: При пропадании городской сети ждёт доступности розетки котла, затем
+    включает котёл на 20 минут и выключает на 2 часа. При появлении городской сети
+    включает котёл.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.192_168_2_219
+    to: 'off'
+    id: power_lost
+  - trigger: state
+    entity_id: binary_sensor.192_168_2_219
+    to: 'on'
+    id: power_restored
+  - trigger: state
+    entity_id: switch.kotel_switch_2
+    from: unavailable
+    id: boiler_switch_available
+  actions:
+  - choose:
+    - conditions:
+      - condition: state
+        entity_id: binary_sensor.192_168_2_219
+        state: 'on'
+      sequence:
+      - wait_template: '{{ states(''switch.kotel_switch_2'') not in [''unavailable'',
+          ''unknown''] }}'
+        timeout: 00:30:00
+        continue_on_timeout: true
+      - if:
+        - condition: state
+          entity_id: switch.kotel_switch_2
+          state: 'on'
+        then: []
+        else:
+        - condition: template
+          value_template: '{{ states(''switch.kotel_switch_2'') not in [''unavailable'',
+            ''unknown''] }}'
+        - action: switch.turn_on
+          target:
+            entity_id: switch.kotel_switch_2
+    - conditions:
+      - condition: state
+        entity_id: binary_sensor.192_168_2_219
+        state: 'off'
+      sequence:
+      - wait_template: '{{ states(''switch.kotel_switch_2'') not in [''unavailable'',
+          ''unknown''] }}'
+        continue_on_timeout: false
+      - repeat:
+          while:
+          - condition: state
+            entity_id: binary_sensor.192_168_2_219
+            state: 'off'
+          - condition: template
+            value_template: '{{ states(''switch.kotel_switch_2'') not in [''unavailable'',
+              ''unknown''] }}'
+          sequence:
+          - action: switch.turn_on
+            target:
+              entity_id: switch.kotel_switch_2
+          - wait_for_trigger:
+            - trigger: state
+              entity_id: binary_sensor.192_168_2_219
+              to: 'on'
+            - trigger: state
+              entity_id: switch.kotel_switch_2
+              to: unavailable
+            timeout: 00:20:00
+            continue_on_timeout: true
+          - choose:
+            - conditions:
+              - condition: state
+                entity_id: binary_sensor.192_168_2_219
+                state: 'on'
+              sequence:
+              - action: switch.turn_on
+                target:
+                  entity_id: switch.kotel_switch_2
+            - conditions:
+              - condition: state
+                entity_id: switch.kotel_switch_2
+                state: unavailable
+              sequence:
+              - wait_template: '{{ states(''switch.kotel_switch_2'') not in [''unavailable'',
+                  ''unknown''] }}'
+                continue_on_timeout: false
+            default:
+            - action: switch.turn_off
+              target:
+                entity_id: switch.kotel_switch_2
+            - wait_for_trigger:
+              - trigger: state
+                entity_id: binary_sensor.192_168_2_219
+                to: 'on'
+              - trigger: state
+                entity_id: switch.kotel_switch_2
+                to: unavailable
+              timeout: 02:00:00
+              continue_on_timeout: true
+            - choose:
+              - conditions:
+                - condition: state
+                  entity_id: binary_sensor.192_168_2_219
+                  state: 'on'
+                sequence:
+                - action: switch.turn_on
+                  target:
+                    entity_id: switch.kotel_switch_2
+              - conditions:
+                - condition: state
+                  entity_id: switch.kotel_switch_2
+                  state: unavailable
+                sequence:
+                - wait_template: '{{ states(''switch.kotel_switch_2'') not in [''unavailable'',
+                    ''unknown''] }}'
+                  continue_on_timeout: false
+    default: []
+  mode: restart
+- id: '1795695755121'
+  alias: Telegram - ДомЧат
+  description: ''
+  triggers:
+  - entity_id: binary_sensor.192_168_2_219
+    from: 'on'
+    to: 'off'
+    trigger: state
+  - entity_id: binary_sensor.192_168_2_219
+    from: 'off'
+    to: 'on'
+    trigger: state
+  actions:
+  - delay: 00:00:01
+  - choose:
+    - conditions:
+      - condition: state
+        entity_id: binary_sensor.192_168_2_219
+        state: 'off'
+      sequence:
+      - action: telegram_bot.send_message
+        data:
+          config_entry_id: 01M8BTGFTF7AMZBXNECME2QX52
+          chat_id:
+          - -1006084874916
+          message: "{{ \"⚡❌\" }} *Свет пропал!*\n⏱️ *Свет был:* {{ states('sensor.light_previous_state_duration')
+            | replace('Свет был включён: ', '') }}\n{% set t = states('sensor.yasno_dnipro_dnem_17.1_next_connectivity')
+            -%} {% if t not in ['unknown', 'unavailable', ''] -%}\n  {% set ts = as_timestamp(t)
+            -%}\n  {% set delta = ts - now().timestamp() -%}\n  {% set h = (delta
+            // 3600) | int -%}\n  {% set m = ((delta % 3600) // 60) | int -%}\n  {{
+            \"⏳\" }} *Ожидаемое включение:* {{ ts | timestamp_custom('%d.%m.%Y %H:%M',
+            true) }}\n  {{ \"⌛\" }} *Через:* {{ h }} ч {{ m }} мин\n{% else -%}\n
+            \ {{ \"⏳\" }} *Ожидаемое включение:* нет данных\n{% endif %} \n"
+    - conditions:
+      - condition: state
+        entity_id: binary_sensor.192_168_2_219
+        state: 'on'
+      sequence:
+      - action: telegram_bot.send_message
+        data:
+          config_entry_id: 01M8BTGFTF7AMZBXNECME2QX52
+          chat_id:
+          - -1006084874916
+          message: "{{ \"⚡✅\" }} *Свет появился!*\n⏱️ *Света не было:* {{ states('sensor.light_previous_state_duration')
+            | replace('Света не было: ', '') }}\n{% set t = states('sensor.yasno_dnipro_dnem_17.1_next_planned_outage')
+            -%} {% if t not in ['unknown', 'unavailable', ''] -%}\n  {% set ts = as_timestamp(t)
+            -%}\n  {% set delta = ts - now().timestamp() -%}\n  {% set h = (delta
+            // 3600) | int -%}\n  {% set m = ((delta % 3600) // 60) | int -%}\n  {{
+            \"\U0001F4C5\" }} *Следующее плановое отключение:* {{ ts | timestamp_custom('%d.%m.%Y
+            %H:%M', true) }}\n  {{ \"⌛\" }} *Через:* {{ h }} ч {{ m }} мин\n{% else
+            -%}\n  {{ \"\U0001F4C5\" }} *Следующее плановое отключение:* нет данных\n{%
+            endif %} {% set voltage = states('sensor.all_in_pro_voltage_2') %} {%
+            if voltage not in ['unknown', 'unavailable', ''] %}\n  \U0001F50C *Напряжение
+            в розетке:* {{ voltage }} В\n{% else %}\n  \U0001F50C *Напряжение в розетке:*
+            нет данных\n{% endif %} {{ \"↩️\" }}\n"
   mode: single
