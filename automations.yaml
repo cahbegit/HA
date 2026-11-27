@@ -349,7 +349,7 @@
           - 506234553
           - 515837462
           message: "{{ \"⚡❌\" }} *Свет пропал!*\n⏱️ *Свет был:* {{ states('sensor.light_previous_state_duration')
-            | replace('Свет был включён: ', '') }}\n{% set t = states('sensor.yasno_dnipro_dnem_17.1_next_connectivity')
+            | replace('Свет был включён: ', '') }}\n{% set t = states('sensor.yasno_dnipro_17_1_next_connectivity')
             -%} {% if t not in ['unknown', 'unavailable', ''] -%}\n  {% set ts = as_timestamp(t)
             -%}\n  {% set delta = ts - now().timestamp() -%}\n  {% set h = (delta
             // 3600) | int -%}\n  {% set m = ((delta % 3600) // 60) | int -%}\n  {{
@@ -372,7 +372,7 @@
           - 506234553
           - 515837462
           message: "{{ \"⚡✅\" }} *Свет появился!*\n⏱️ *Света не было:* {{ states('sensor.light_previous_state_duration')
-            | replace('Света не было: ', '') }}\n{% set t = states('sensor.yasno_dnipro_dnem_17.1_next_planned_outage')
+            | replace('Света не было: ', '') }}\n{% set t = states('sensor.yasno_dnipro_17_1_next_planned_outage')
             -%} {% if t not in ['unknown', 'unavailable', ''] -%}\n  {% set ts = as_timestamp(t)
             -%}\n  {% set delta = ts - now().timestamp() -%}\n  {% set h = (delta
             // 3600) | int -%}\n  {% set m = ((delta % 3600) // 60) | int -%}\n  {{
@@ -1401,7 +1401,7 @@
           chat_id:
           - -1006084874916
           message: "{{ \"⚡❌\" }} *Свет пропал!*\n⏱️ *Свет был:* {{ states('sensor.light_previous_state_duration')
-            | replace('Свет был включён: ', '') }}\n{% set t = states('sensor.yasno_dnipro_dnem_17.1_next_connectivity')
+            | replace('Свет был включён: ', '') }}\n{% set t = states('sensor.yasno_dnipro_17_1_next_connectivity')
             -%} {% if t not in ['unknown', 'unavailable', ''] -%}\n  {% set ts = as_timestamp(t)
             -%}\n  {% set delta = ts - now().timestamp() -%}\n  {% set h = (delta
             // 3600) | int -%}\n  {% set m = ((delta % 3600) // 60) | int -%}\n  {{
@@ -1419,7 +1419,7 @@
           chat_id:
           - -1006084874916
           message: "{{ \"⚡✅\" }} *Свет появился!*\n⏱️ *Света не было:* {{ states('sensor.light_previous_state_duration')
-            | replace('Света не было: ', '') }}\n{% set t = states('sensor.yasno_dnipro_dnem_17.1_next_planned_outage')
+            | replace('Света не было: ', '') }}\n{% set t = states('sensor.yasno_dnipro_17_1_next_planned_outage')
             -%} {% if t not in ['unknown', 'unavailable', ''] -%}\n  {% set ts = as_timestamp(t)
             -%}\n  {% set delta = ts - now().timestamp() -%}\n  {% set h = (delta
             // 3600) | int -%}\n  {% set m = ((delta % 3600) // 60) | int -%}\n  {{
