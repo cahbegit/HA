@@ -427,13 +427,13 @@ utility_total:
                       💡 Свет - {{ states('sensor.light_kn_clear') }} КВт ч, День - {{ states('sensor.light_kn_day') }} КВт ч, Ночь - {{ states('sensor.light_kn_night') }} КВт ч
                       ❄️ Спальня - {{ states('sensor.kondei_spalnia_clear') }} КВт ч, День - {{ states('sensor.kondei_spalnia_day') }} КВт ч, Ночь - {{ states('sensor.kondei_spalnia_night') }} КВт ч
                       ❄️ Зал - {{ states('sensor.kondei_zal_clear') }} КВт ч, День - {{ states('sensor.kondei_zal_day') }} КВт ч, Ночь - {{ states('sensor.kondei_zal_night') }} КВт ч
-                      ⚡ Заряд инвертора - {{ states('sensor.kotel_zariad_clear') | float(0) | round(2) }} КВт ч, День - {{ states('sensor.kotel_zariad_day') | float(0) | round(2) }} КВт ч, Ночь - {{ states('sensor.kotel_zariad_night') | float(0) | round(2) }} КВт ч
+                      ⚡ Инвертор - {{ states('sensor.kotel_zariad_clear') | float(0) | round(2) }} КВт ч, День - {{ states('sensor.kotel_zariad_day') | float(0) | round(2) }} КВт ч, Ночь - {{ states('sensor.kotel_zariad_night') | float(0) | round(2) }} КВт ч
                       📨 Потребление за месяц :
                       ☀️ День - {{ [states('sensor.meter_total_energy_day') | float(0) - states('sensor.kotel_zariad_day') | float(0), 0] | max | round(2) }} КВт ч
                       🌙 Ночь - {{ [states('sensor.meter_total_energy_night') | float(0) - states('sensor.kotel_zariad_night') | float(0), 0] | max | round(2) }} КВт ч
                       ⚡ Всего - {{ [states('sensor.meter_total_energy_clear') | float(0) - states('sensor.kotel_zariad_clear') | float(0), 0] | max | round(2) }} КВт ч
-                      💵 Стоимость , день - {{ [states('sensor.total_energy_day_cost') | float(0) - states('sensor.kotel_zariad_day_cost') | float(0), 0] | max | round(2) }} грн, ночь - {{ [states('sensor.total_energy_night_cost') | float(0) - states('sensor.kotel_zariad_night_cost') | float(0), 0] | max | round(2) }} грн
-                      💵 Общая стоимость  - {{ [states('sensor.total_energy_clear_cost') | float(0) - states('sensor.kotel_zariad_clear_cost') | float(0), 0] | max | round(2) }} грн
+                      💵 Стоимость, день - {{ [states('sensor.total_energy_day_cost') | float(0) - states('sensor.kotel_zariad_day_cost') | float(0), 0] | max | round(2) }} грн, ночь - {{ [states('sensor.total_energy_night_cost') | float(0) - states('sensor.kotel_zariad_night_cost') | float(0), 0] | max | round(2) }} грн
+                      💵 Всего  - {{ [states('sensor.total_energy_clear_cost') | float(0) - states('sensor.kotel_zariad_clear_cost') | float(0), 0] | max | round(2) }} грн
 
             - conditions:
                 - condition: trigger
@@ -451,10 +451,10 @@ utility_total:
                       💡 Свет - {{ states('sensor.light_kn_clear') }} КВт ч, День - {{ states('sensor.light_kn_day') }} КВт ч, Ночь - {{ states('sensor.light_kn_night') }} КВт ч
                       ❄️ Спальня - {{ states('sensor.kondei_spalnia_clear') }} КВт ч, День - {{ states('sensor.kondei_spalnia_day') }} КВт ч, Ночь - {{ states('sensor.kondei_spalnia_night') }} КВт ч
                       ❄️ Зал - {{ states('sensor.kondei_zal_clear') }} КВт ч, День - {{ states('sensor.kondei_zal_day') }} КВт ч, Ночь - {{ states('sensor.kondei_zal_night') }} КВт ч
-                      ⚡ Заряд инвертора - {{ states('sensor.kotel_zariad_clear') | float(0) | round(2) }} КВт ч, День - {{ states('sensor.kotel_zariad_day') | float(0) | round(2) }} КВт ч, Ночь - {{ states('sensor.kotel_zariad_night') | float(0) | round(2) }} КВт ч
+                      ⚡ Инвертор - {{ states('sensor.kotel_zariad_clear') | float(0) | round(2) }} КВт ч, День - {{ states('sensor.kotel_zariad_day') | float(0) | round(2) }} КВт ч, Ночь - {{ states('sensor.kotel_zariad_night') | float(0) | round(2) }} КВт ч
                       📨 Потребление за месяц :
                       ☀️ День - {{ [states('sensor.meter_total_energy_day') | float(0) - states('sensor.kotel_zariad_day') | float(0), 0] | max | round(2) }} КВт ч
                       🌙 Ночь - {{ [states('sensor.meter_total_energy_night') | float(0) - states('sensor.kotel_zariad_night') | float(0), 0] | max | round(2) }} КВт ч
                       ⚡ Всего - {{ [states('sensor.meter_total_energy_clear') | float(0) - states('sensor.kotel_zariad_clear') | float(0), 0] | max | round(2) }} КВт ч
-                      💵 Стоимость , день - {{ [states('sensor.total_energy_day_cost') | float(0) - states('sensor.kotel_zariad_day_cost') | float(0), 0] | max | round(2) }} грн, ночь - {{ [states('sensor.total_energy_night_cost') | float(0) - states('sensor.kotel_zariad_night_cost') | float(0), 0] | max | round(2) }} грн
-                      💵 Общая стоимость  - {{ [states('sensor.total_energy_clear_cost') | float(0) - states('sensor.kotel_zariad_clear_cost') | float(0), 0] | max | round(2) }} грн
+                      💵 Стоимость, день - {{ [states('sensor.total_energy_day_cost') | float(0) - states('sensor.kotel_zariad_day_cost') | float(0), 0] | max | round(2) }} грн, ночь - {{ [states('sensor.total_energy_night_cost') | float(0) - states('sensor.kotel_zariad_night_cost') | float(0), 0] | max | round(2) }} грн
+                      💵 Всего  - {{ [states('sensor.total_energy_clear_cost') | float(0) - states('sensor.kotel_zariad_clear_cost') | float(0), 0] | max | round(2) }} грн
