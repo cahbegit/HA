@@ -311,7 +311,7 @@
         - delay: 00:00:30
   mode: restart
 - id: '1756374867490'
-  alias: Кнопка калидор
+  alias: Кнопка 1 калидор
   description: ''
   use_blueprint:
     path: button_to_switch.yaml
@@ -1442,4 +1442,44 @@
             if voltage not in ['unknown', 'unavailable', ''] %}\n  \U0001F50C *Напряжение
             в розетке:* {{ voltage }} В\n{% else %}\n  \U0001F50C *Напряжение в розетке:*
             нет данных\n{% endif %} {{ \"↩️\" }}\n"
+  mode: single
+- id: '1796059160467'
+  alias: Кнопка 2 Зал периметер
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id: sensor.knopka2_action
+    to: single
+    id: single
+  - trigger: state
+    entity_id: sensor.knopka2_action
+    to: double
+    id: double
+  - trigger: state
+    entity_id: sensor.knopka2_action
+    to: hold
+    id: long
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: single
+      sequence:
+      - action: button.press
+        target:
+          entity_id: button.controlperimeterlight_zalp_toggle
+    - conditions:
+      - condition: trigger
+        id: double
+      sequence:
+      - action: button.press
+        target:
+          entity_id: button.controlperimeterlight_zalp_toggle
+    - conditions:
+      - condition: trigger
+        id: long
+      sequence:
+      - action: button.press
+        target:
+          entity_id: button.controlperimeterlight_zalp_toggle
   mode: single
