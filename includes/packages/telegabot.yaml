@@ -16,9 +16,9 @@ telegram_control:
       action:
         - service: telegram_bot.send_message
           data:
+            config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
             chat_id: "{{ trigger.event.data.chat_id }}"
-            message: |
-              {{'\U0001F527'}} Выбрать комнату для управления:
+            message: "🔧 Выбрать комнату для управления:"
             inline_keyboard:
               - "🚶 Коридор:/koridor_control , 🚽 Ванна:/vanna_control"
               - "🏠 Зал:/zal_control , 🍴 Кухня:/kuhnya_control"
@@ -47,6 +47,7 @@ telegram_control:
               sequence:
                 - service: telegram_bot.delete_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
                     message_id: "{{ trigger.event.data.message.message_id }}"
 
@@ -57,10 +58,12 @@ telegram_control:
               sequence:
                 - service: telegram_bot.delete_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
                     message_id: "{{ trigger.event.data.message.message_id }}"
                 - service: telegram_bot.send_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
                     message: |
                       {{'\U0001F527'}} Выбрать комнату для управления:
@@ -87,18 +90,21 @@ telegram_control:
                             entity_id: switch.1_ty_12z_switch_1
                         - service: telegram_bot.answer_callback_query
                           data:
+                            config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                             callback_query_id: "{{ trigger.event.data.id }}"
                             message: "💡 Коридор переключён"
 
                 # Удаляем старое сообщение
                 - service: telegram_bot.delete_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
                     message_id: "{{ trigger.event.data.message.message_id }}"
 
                 # Отправляем актуальное меню коридора
                 - service: telegram_bot.send_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
                     message: >
                       {% set last = states.binary_sensor.motion_sensor_2_occupancy.last_changed %}
@@ -122,10 +128,12 @@ telegram_control:
               sequence:
                 - service: telegram_bot.delete_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
                     message_id: "{{ trigger.event.data.message.message_id }}"
                 - service: telegram_bot.send_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
                     message: |
                       🚽 Ванна:
@@ -142,48 +150,71 @@ telegram_control:
                     entity_id: switch.2_ty_12z_switch_2
                 - service: telegram_bot.answer_callback_query
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     callback_query_id: "{{ trigger.event.data.id }}"
                     message: "💡 Ванна переключена"
 
             ################################################################
             # ЗАЛ
             ################################################################
-            - conditions: "{{ trigger.event.data.command == '/zal_control' }}"
+            - conditions: >
+                {{ trigger.event.data.command in ['/zal_control', '/toggle_zal1', '/toggle_zal2', '/toggle_zal_perimeter'] }}
               sequence:
+                - choose:
+                    - conditions: "{{ trigger.event.data.command == '/toggle_zal1' }}"
+                      sequence:
+                        - service: switch.toggle
+                          target:
+                            entity_id: switch.1_ty_12z_switch_4
+                        - service: telegram_bot.answer_callback_query
+                          data:
+                            config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
+                            callback_query_id: "{{ trigger.event.data.id }}"
+                            message: "💡 Люстра 1 переключена"
+
+                    - conditions: "{{ trigger.event.data.command == '/toggle_zal2' }}"
+                      sequence:
+                        - service: switch.toggle
+                          target:
+                            entity_id: switch.1_ty_12z_switch_5
+                        - service: telegram_bot.answer_callback_query
+                          data:
+                            config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
+                            callback_query_id: "{{ trigger.event.data.id }}"
+                            message: "💡 Люстра 2 переключена"
+
+                    - conditions: "{{ trigger.event.data.command == '/toggle_zal_perimeter' }}"
+                      sequence:
+                        - service: button.press
+                          target:
+                            entity_id: button.controlperimeterlight_zalp_toggle
+                        - service: telegram_bot.answer_callback_query
+                          data:
+                            config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
+                            callback_query_id: "{{ trigger.event.data.id }}"
+                            message: "💡 Периметр зала переключён"
+
                 - service: telegram_bot.delete_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
                     message_id: "{{ trigger.event.data.message.message_id }}"
+
                 - service: telegram_bot.send_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
                     message: |
                       🏠 Зал:
                       🌡️ {{ states('sensor.temp4_temperature') }} °C
                       💧 {{ states('sensor.temp4_humidity') }} %
+
+                      💡 Люстра 1 — {{ 'Вкл' if is_state('switch.1_ty_12z_switch_4', 'on') else 'Выкл' }}
+                      💡 Люстра 2 — {{ 'Вкл' if is_state('switch.1_ty_12z_switch_5', 'on') else 'Выкл' }}
                     inline_keyboard:
                       - "💡 Люстра 1:/toggle_zal1 , 💡 Люстра 2:/toggle_zal2"
+                      - "💡 Периметр:/toggle_zal_perimeter"
                       - "↩️ Назад:/menu_back"
-
-            - conditions: "{{ trigger.event.data.command == '/toggle_zal1' }}"
-              sequence:
-                - service: switch.toggle
-                  target:
-                    entity_id: switch.1_ty_12z_switch_4
-                - service: telegram_bot.answer_callback_query
-                  data:
-                    callback_query_id: "{{ trigger.event.data.id }}"
-                    message: "💡 Зал (1 лампы)"
-
-            - conditions: "{{ trigger.event.data.command == '/toggle_zal2' }}"
-              sequence:
-                - service: switch.toggle
-                  target:
-                    entity_id: switch.1_ty_12z_switch_5
-                - service: telegram_bot.answer_callback_query
-                  data:
-                    callback_query_id: "{{ trigger.event.data.id }}"
-                    message: "💡 Зал (2 лампы)"
 
             ################################################################
             # КУХНЯ
@@ -200,6 +231,7 @@ telegram_control:
                             entity_id: switch.2_ty_12z_switch_5
                         - service: telegram_bot.answer_callback_query
                           data:
+                            config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                             callback_query_id: "{{ trigger.event.data.id }}"
                             message: "💡 Люстра кухни переключена"
 
@@ -210,18 +242,21 @@ telegram_control:
                             entity_id: switch.2_ty_12z_switch_6
                         - service: telegram_bot.answer_callback_query
                           data:
+                            config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                             callback_query_id: "{{ trigger.event.data.id }}"
                             message: "💡 Периметр кухни переключён"
 
                 # Удаляем старое сообщение
                 - service: telegram_bot.delete_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
                     message_id: "{{ trigger.event.data.message.message_id }}"
 
                 # Отправляем меню кухни
                 - service: telegram_bot.send_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
                     message: |
                       🍴 Кухня:
@@ -246,6 +281,7 @@ telegram_control:
                             entity_id: switch.1_ty_12z_switch_6
                         - service: telegram_bot.answer_callback_query
                           data:
+                            config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                             callback_query_id: "{{ trigger.event.data.id }}"
                             message: "💡 Люстра спальни переключена"
 
@@ -256,18 +292,21 @@ telegram_control:
                             entity_id: button.controlperimeterlight_spalnap_toggle
                         - service: telegram_bot.answer_callback_query
                           data:
+                            config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                             callback_query_id: "{{ trigger.event.data.id }}"
                             message: "💡 Периметр спальни переключён"
 
                 # Удаляем старое сообщение
                 - service: telegram_bot.delete_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
                     message_id: "{{ trigger.event.data.message.message_id }}"
 
                 # Отправляем актуальное меню спальни
                 - service: telegram_bot.send_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
                     message: |
                       🛏️ Спальня:
@@ -297,6 +336,7 @@ telegram_control:
                             entity_id: switch.2_ty_12z_switch_8
                         - service: telegram_bot.answer_callback_query
                           data:
+                            config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                             callback_query_id: "{{ trigger.event.data.id }}"
                             message: "💡 Зал переключён"
 
@@ -307,18 +347,21 @@ telegram_control:
                             entity_id: switch.2_ty_12z_switch_7
                         - service: telegram_bot.answer_callback_query
                           data:
+                            config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                             callback_query_id: "{{ trigger.event.data.id }}"
                             message: "💡 Кухня переключена"
 
                 # Удаляем старое сообщение
                 - service: telegram_bot.delete_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
                     message_id: "{{ trigger.event.data.message.message_id }}"
 
                 # Отправляем обновлённое меню балкона
                 - service: telegram_bot.send_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
                     message: |
                       🌉 Балкон:
@@ -338,37 +381,41 @@ telegram_control:
               sequence:
                 - service: telegram_bot.delete_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
                     message_id: "{{ trigger.event.data.message.message_id }}"
 
                 - service: telegram_bot.send_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
-                    message: >
+                    message: |
                       {% set s = states %}
-
                       💡 *Электричество:*
 
-                      ─────────────
                       🔌 *Основное*
                       • Квартира — {{ s('sensor.all_in_pro_power_2') }} W
                       • Всего — {{ s('sensor.total_power') }} W
 
-                      ─────────────
                       💡 *Освещение*
                       • Свет — {{ s('sensor.svet_pitanie_power_2') }} W
                       • Свет платы — {{ s('sensor.svet_platy_power_2') }} W
 
-                      ─────────────
                       🏠 *Бытовая техника*
                       • Холодильник — {{ s('sensor.kholodilnik_power_2') }} W
                       • Стиралка — {{ s('sensor.stiralka_power_2') }} W
 
-                      ─────────────
-                      🔥 *Котёл / заряд*
-                      • Зарядник — {{ s('sensor.kotel_zariad_power') }} W
-                      • Котёл — {{ s('sensor.sensor_kotel_power_delta') }} W
+                      🔥 Котёл — {{ s('sensor.sensor_kotel_power_delta') }} W
+                      ⚡ Зарядник — {{ s('sensor.kotel_zariad_power') }} W
 
+                      {% if is_state('binary_sensor.192_168_2_219', 'on') %}
+                      ⚡ *Городская сеть: есть*
+                      🔴 Следующее отключение: {% set t = states('sensor.yasno_dnipro_17_1_next_planned_outage') %}{% if t not in ['unknown', 'unavailable', 'none', ''] %}{{ as_timestamp(t) | timestamp_custom('%d.%m.%Y %H:%M', true) }}{% else %}нет данных{% endif %}
+                      🔌 Напряжение в розетке: {% set v = states('sensor.all_in_pro_voltage_2') %}{{ v ~ ' В' if v not in ['unknown', 'unavailable', 'none', ''] else 'нет данных' }}
+                      {% else %}
+                      ⚡ *Городская сеть: нет*
+                      🟢 Следующее включение: {% set t = states('sensor.yasno_dnipro_17_1_next_connectivity') %}{% if t not in ['unknown', 'unavailable', 'none', ''] %}{{ as_timestamp(t) | timestamp_custom('%d.%m.%Y %H:%M', true) }}{% else %}нет данных{% endif %}
+                      {% endif %}
                     parse_mode: markdown
                     inline_keyboard:
                       - "🔄 Обновить:/electro , ↩️ Назад:/menu_back"
@@ -391,6 +438,7 @@ telegram_control:
                             entity_id: switch.2_ty_12z_switch_9
                         - service: telegram_bot.answer_callback_query
                           data:
+                            config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                             callback_query_id: "{{ trigger.event.data.id }}"
                             message: "💡 Стол переключён"
 
@@ -401,6 +449,7 @@ telegram_control:
                             entity_id: switch.2_ty_12z_switch_10
                         - service: telegram_bot.answer_callback_query
                           data:
+                            config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                             callback_query_id: "{{ trigger.event.data.id }}"
                             message: "💡 Периметр переключён"
 
@@ -411,18 +460,21 @@ telegram_control:
                             entity_id: switch.2_ty_12z_switch_11
                         - service: telegram_bot.answer_callback_query
                           data:
+                            config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                             callback_query_id: "{{ trigger.event.data.id }}"
                             message: "💡 Левый свет переключён"
 
                 # Удаляем старое сообщение
                 - service: telegram_bot.delete_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
                     message_id: "{{ trigger.event.data.message.message_id }}"
 
                 # Отправляем обновлённое меню
                 - service: telegram_bot.send_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
                     message: |
                       ⛅ Улица:
@@ -445,11 +497,13 @@ telegram_control:
               sequence:
                 - service: telegram_bot.delete_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     message_id: "{{ trigger.event.data.message.message_id }}"
                     chat_id: "{{ trigger.event.data.chat_id }}"
 
                 - service: telegram_bot.send_message
                   data:
+                    config_entry_id: "01KDN6MJ4HY4CPT2YXEN9T6ANF"
                     chat_id: "{{ trigger.event.data.chat_id }}"
                     message: >
                       {% set lights = [
