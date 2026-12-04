@@ -1406,17 +1406,20 @@
           config_entry_id: 01M8BTGFTF7AMZBXNECME2QX52
           chat_id:
           - -1006084874916
-          message: "{{ \"⚡❌\" }} *Свет пропал!*\n⏱️ *Свет был:* {% if trigger.from_state
-            is defined and trigger.to_state is defined and trigger.from_state and
-            trigger.to_state %}{% set s = (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds()
-            | int %}{{ s // 3600 }} ч {{ (s % 3600) // 60 }} мин{% else %}нет данных{%
-            endif %}\n{% set t = states('sensor.yasno_dnipro_17_1_next_connectivity')
-            -%} {% if t not in ['unknown', 'unavailable', ''] -%}\n  {% set ts = as_timestamp(t)
-            -%}\n  {% set delta = ts - now().timestamp() -%}\n  {% set h = (delta
-            // 3600) | int -%}\n  {% set m = ((delta % 3600) // 60) | int -%}\n  {{
-            \"⏳\" }} *Ожидаемое включение:* {{ ts | timestamp_custom('%d.%m.%Y %H:%M',
-            true) }}\n  {{ \"⌛\" }} *Через:* {{ h }} ч {{ m }} мин\n{% else -%}\n
-            \ {{ \"⏳\" }} *Ожидаемое включение:* нет данных\n{% endif %} \n"
+          message: >-
+            ⚡❌ *Свет пропал!*
+            ⏱️ *Свет был:* {% if trigger.from_state and trigger.to_state %}{% set s = (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds() | int %}{{ s // 3600 }} ч {{ (s % 3600) // 60 }} мин{% else %}нет данных{% endif %}
+            {% set t = states('sensor.yasno_dnipro_17_1_next_connectivity') %}
+            {% if t not in ['unknown', 'unavailable', ''] %}
+            {% set ts = as_timestamp(t) %}
+            {% set delta = ts - now().timestamp() %}
+            {% set h = (delta // 3600) | int %}
+            {% set m = ((delta % 3600) // 60) | int %}
+            ⏳ *Ожидаемое включение:* {{ ts | timestamp_custom('%d.%m.%Y %H:%M', true) }}
+            ⌛ *Через:* {{ h }} ч {{ m }} мин
+            {% else %}
+            ⏳ *Ожидаемое включение:* нет данных
+            {% endif %}
     - conditions:
       - condition: state
         entity_id: binary_sensor.192_168_2_219
@@ -1427,21 +1430,26 @@
           config_entry_id: 01M8BTGFTF7AMZBXNECME2QX52
           chat_id:
           - -1006084874916
-          message: "{{ \"⚡✅\" }} *Свет появился!*\n⏱️ *Света не было:* {% if trigger.from_state
-            is defined and trigger.to_state is defined and trigger.from_state and
-            trigger.to_state %}{% set s = (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds()
-            | int %}{{ s // 3600 }} ч {{ (s % 3600) // 60 }} мин{% else %}нет данных{%
-            endif %}\n{% set t = states('sensor.yasno_dnipro_17_1_next_planned_outage')
-            -%} {% if t not in ['unknown', 'unavailable', ''] -%}\n  {% set ts = as_timestamp(t)
-            -%}\n  {% set delta = ts - now().timestamp() -%}\n  {% set h = (delta
-            // 3600) | int -%}\n  {% set m = ((delta % 3600) // 60) | int -%}\n  {{
-            \"\U0001F4C5\" }} *Следующее плановое отключение:* {{ ts | timestamp_custom('%d.%m.%Y
-            %H:%M', true) }}\n  {{ \"⌛\" }} *Через:* {{ h }} ч {{ m }} мин\n{% else
-            -%}\n  {{ \"\U0001F4C5\" }} *Следующее плановое отключение:* нет данных\n{%
-            endif %} {% set voltage = states('sensor.all_in_pro_voltage_2') %} {%
-            if voltage not in ['unknown', 'unavailable', ''] %}\n  \U0001F50C *Напряжение
-            в розетке:* {{ voltage }} В\n{% else %}\n  \U0001F50C *Напряжение в розетке:*
-            нет данных\n{% endif %} {{ \"↩️\" }}\n"
+          message: >-
+            ⚡✅ *Свет появился!*
+            ⏱️ *Света не было:* {% if trigger.from_state and trigger.to_state %}{% set s = (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds() | int %}{{ s // 3600 }} ч {{ (s % 3600) // 60 }} мин{% else %}нет данных{% endif %}
+            {% set t = states('sensor.yasno_dnipro_17_1_next_planned_outage') %}
+            {% if t not in ['unknown', 'unavailable', ''] %}
+            {% set ts = as_timestamp(t) %}
+            {% set delta = ts - now().timestamp() %}
+            {% set h = (delta // 3600) | int %}
+            {% set m = ((delta % 3600) // 60) | int %}
+            📅 *Следующее плановое отключение:* {{ ts | timestamp_custom('%d.%m.%Y %H:%M', true) }}
+            ⌛ *Через:* {{ h }} ч {{ m }} мин
+            {% else %}
+            📅 *Следующее плановое отключение:* нет данных
+            {% endif %}
+            {% set voltage = states('sensor.all_in_pro_voltage_2') %}
+            {% if voltage not in ['unknown', 'unavailable', ''] %}
+            🔌 *Напряжение в розетке:* {{ voltage }} В
+            {% else %}
+            🔌 *Напряжение в розетке:* нет данных
+            {% endif %}
   mode: single
 - id: '1796059160467'
   alias: Кнопка 2 Зал периметер
